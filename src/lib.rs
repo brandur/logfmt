@@ -53,7 +53,10 @@ pub fn parse(message: &str) -> Vec<Pair> {
                 }
             }
             (true, '\\') => {
-                escape = true;
+                if escape {
+                    buf.push(c);
+                }
+                escape = !escape;
             }
             (_, '"') => {
                 if escape {
@@ -65,8 +68,8 @@ pub fn parse(message: &str) -> Vec<Pair> {
             }
             _ => {
                 // if the last character we read was an escape, but this
-                // character was not a quote, then store the escape back into the
-                // buffer
+                // character was neither a backslash nor a quote, then
+                // store the escape back into the buffer
                 if escape {
                     buf.push('\\');
                     escape = false;
