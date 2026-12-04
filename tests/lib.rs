@@ -44,6 +44,11 @@ fn it_parses() {
         logfmt::parse("y=\"f(\\\"x\\\")")
     );
 
+    assert_eq!(
+        vec![pair("y", Some(r#"a\\b\\c\\d"#))],
+        logfmt::parse(r#"y=a\\b"\\\\c"\\d"#)
+    );
+
     // unknown escapes just get written to value
     assert_eq!(vec![pair("y", Some("\\x"))], logfmt::parse("y=\\x"));
 
