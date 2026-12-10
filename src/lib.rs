@@ -79,6 +79,12 @@ pub fn parse(message: &str) -> Vec<Pair> {
         }
     }
 
+    // a quoted value ended in an unpaired backslash, so keep it rather than
+    // dropping it
+    if escape {
+        buf.push('\\');
+    }
+
     // and process one final time at the end of the message to get the last
     // data point
     if !garbage {
