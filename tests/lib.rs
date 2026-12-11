@@ -44,6 +44,27 @@ fn it_parses() {
         logfmt::parse("y=\"f(\\\"x\\\")")
     );
 
+    assert_eq!(
+        vec![pair("y", Some(r#"a\\b\\c\\d"#))],
+        logfmt::parse(r#"y=a\\b"\\\\c"\\d"#)
+    );
+
+    // an escaped backslash before the closing quote doesn't escape the quote
+    assert_eq!(
+        vec![pair("a", Some(r#"x\"#)), pair("b", Some("1"))],
+        logfmt::parse(r#"a="x\\" b=1"#)
+    );
+
+    assert_eq!(vec![pair("y", Some(r#"\"#))], logfmt::parse(r#"y="\\""#));
+
+    // a trailing unpaired backslash in an unterminated quoted value is kept
+    assert_eq!(
+        vec![pair("y", Some(r#"abc\"#))],
+        logfmt::parse(r#"y="abc\"#)
+    );
+
+    assert_eq!(vec![pair("y", Some(r#"a\\"#))], logfmt::parse(r#"y="a\\\"#));
+
     // unknown escapes just get written to value
     assert_eq!(vec![pair("y", Some("\\x"))], logfmt::parse("y=\\x"));
 
